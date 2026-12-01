@@ -1,4 +1,5 @@
 _shellver_load_current() {
+    emulate -L zsh
     local config_dir="${XDG_CONFIG_HOME:-$HOME/.config}/shellver"
     local state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/shellver"
     local generation_path name value

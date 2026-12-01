@@ -43,7 +43,37 @@ if shellver_is_stale; then
     exit 1
 fi
 
+# fzf redraws the prompt before its history widget restores local options.
+() {
+    setopt localoptions no_glob
+    [[ "$(shellver_current)" == "$SHELLVER" ]] || {
+        print -u2 'FAIL: current-generation query failed with globbing disabled'
+        exit 1
+    }
+    local query_status=0
+    shellver_is_stale || query_status=$?
+    [[ "$query_status" -eq 1 ]] || {
+        print -u2 'FAIL: current-shell predicate failed with globbing disabled'
+        exit 1
+    }
+    [[ ! -o glob ]] || {
+        print -u2 'FAIL: query changed caller glob option'
+        exit 1
+    }
+}
+
 printf '2\n' > "$XDG_CONFIG_HOME/shellver/common"
+() {
+    setopt localoptions no_glob
+    shellver_is_stale || {
+        print -u2 'FAIL: stale-shell predicate failed with globbing disabled'
+        exit 1
+    }
+    [[ ! -o glob ]] || {
+        print -u2 'FAIL: stale query changed caller glob option'
+        exit 1
+    }
+}
 set +e
 stale_output="$(shellver_is_stale)"
 stale_status=$?
